@@ -32,6 +32,12 @@ Last verified: 2026-10-12
 | QECLean | Stabilizer-code theory in Lean 4: Pauli group, binary symplectic representation, CSS structure, and concrete codes, including the toric code proved to have distance exactly L for every lattice size L at least 2 | Kernel check; the bivariate bicycle proofs are memory-heavy and are excluded from the lightweight build | Active; sorry-free on main, no `native_decide` | [github.com/Stavan-Jain/QECLean](https://github.com/Stavan-Jain/QECLean) |
 | Veri-QEC | Correctness of error-correction programs against assertions in a dedicated program logic, with verification conditions discharged by SMT; exact for Pauli errors, heuristic beyond them; the logic itself is proved sound in Coq | SMT solver time, growing with code size | Research prototype, last commit May 2025; contributes a benchmark of 14 verified stabilizer codes | [github.com/Chesterhuang1999/Veri-qec](https://github.com/Chesterhuang1999/Veri-qec) · [PLDI 2025](https://doi.org/10.1145/3729293) · [arXiv:2504.07732](https://arxiv.org/abs/2504.07732) |
 
+### Noise models and calibrations
+
+| Tool | What it verifies | Cost | Maturity | Link |
+|---|---|---|---|---|
+| NoiseVault | Validates device-calibration JSON profiles against physical and schema bounds (`nv validate`: probability, infidelity, and Pauli-sum limits, positive `T1`/`T2`, coupling and gate-arity consistency, strict types, SHA-256 fingerprint) and cross-checks exported noise models for Qiskit Aer, Cirq, PennyLane, and Stim against an internal reference channel (`nv check`, with an explicit approximation report). Scope limits: validates profiles in NoiseVault's own JSON format and its own exports rather than arbitrary third-party noise objects; `T2 > 2 T1` is permitted in stored raw vendor records and clamped with a report entry on export; `nv check` tests small 1-to-4-qubit circuits and does not verify hardware agreement | Milliseconds for `nv validate` (no simulation); a few seconds per framework for `nv check` on 5 small circuits (exact plus 20,000 shots) | Early; v0.6.0 (December 2026) on PyPI, Apache-2.0, maintained (Unitary Foundation microgrant; verified 2026-12-24) | [github.com/dvgyl/noisevault](https://github.com/dvgyl/noisevault) · [PyPI](https://pypi.org/project/noisevault/) |
+
 ### Program and platform testing
 
 Tools here target either a user's quantum program or the platform underneath it, the
@@ -89,9 +95,12 @@ Corrections to scope, cost, or maturity are welcome under the usual PR rules.
   counterexample search for a claimed distance is not addressed by either entry above.
 - Detector-error-model equivalence for fully adaptive pipelines, where the existing
   decision procedure is sound and not complete.
-- Noise-model verification: flagging parameters that violate physical constraints.
-  Gate set tomography (pyGSTi) reports whether a model is consistent with data;
-  verifying a supplied model's internal consistency without data is unaddressed.
+- General noise-model verification: flagging parameters that violate physical
+  constraints in arbitrary noise objects. Gate set tomography (pyGSTi) reports whether a
+  model is consistent with data, and NoiseVault (`nv validate`, `nv check`) checks
+  physical bounds and export fidelity for profiles in its own JSON schema; verifying
+  arbitrary third-party simulator noise models (general Kraus operators, crosstalk, or
+  non-Markovian channels) without data remains unaddressed.
 - Soundness verification for error mitigation. No tool verifies that a mitigation
   estimator's bias claims hold for a given noise model, or that a composed pipeline
   keeps its stated guarantees; mitiq's calibration module compares strategies
